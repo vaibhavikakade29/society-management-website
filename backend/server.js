@@ -4,7 +4,7 @@ const cors = require("cors");
 
 const connectDB = require("./config/db");
 const createDefaultAdmin = require("./config/createAdmin");
-
+const ledgerRoutes = require("./routes/ledgerRoutes");
 const authRoutes = require("./routes/authRoutes");
 const flatRoutes = require("./routes/flatRoutes");
 const residentRoutes = require("./routes/residentRoutes");
@@ -16,6 +16,7 @@ const eventRoutes = require("./routes/eventRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const residentProfileRoutes = require("./routes/residentProfileRoutes");
 const ruleRoutes = require("./routes/ruleRoutes");
+const expenseRoutes = require("./routes/expenseRoutes");
 dotenv.config();
 
 connectDB();
@@ -50,6 +51,8 @@ app.use("/api/events", eventRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/resident-profile", residentProfileRoutes);
 app.use("/api/rules", ruleRoutes);
+app.use("/api/ledger", ledgerRoutes);
+app.use("/api/expenses", expenseRoutes);
 /**
  * Test Route
  */

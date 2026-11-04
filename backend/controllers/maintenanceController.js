@@ -177,6 +177,7 @@ const generateMaintenanceBill = async (req, res) => {
     }
 
 };
+
 /**
  * =====================================================
  * Admin - Get All Maintenance Bills
@@ -344,6 +345,13 @@ const getMaintenanceById = async (req, res) => {
     }
 
 };
+
+/**
+ * =====================================================
+ * Resident - Submit Payment (UPI / Net Banking / Cash)
+ * PUT /api/maintenance/:id/pay
+ * =====================================================
+ */
 const submitMaintenancePayment = async (req, res) => {
 
     try {
@@ -392,11 +400,47 @@ const submitMaintenancePayment = async (req, res) => {
 
         }
 
+        // Payment already submitted, waiting for admin
+        if (["Payment Verification", "Cash Pending"].includes(maintenance.status)) {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Payment already submitted. Waiting for admin approval."
+
+            });
+
+        }
+
+        // Payment mode must be valid
+        if (!["UPI", "Net Banking", "Cash"].includes(paymentMode)) {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Valid payment mode is required."
+
+            });
+
+        }
+
+        // Transaction ID is needed for online payments only
+        if (paymentMode !== "Cash" && !transactionId) {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Transaction ID is required for UPI and Net Banking."
+
+            });
+
+        }
+
         maintenance.paymentMode = paymentMode;
         maintenance.transactionId = transactionId;
         maintenance.paymentDate = paymentDate || new Date();
         maintenance.remarks = remarks;
-        maintenance.status = "Payment Verification";
+        maintenance.status = paymentMode === "Cash" ? "Cash Pending" : "Payment Verification";
 
         await maintenance.save();
 
@@ -441,6 +485,13 @@ const submitMaintenancePayment = async (req, res) => {
     }
 
 };
+
+/**
+ * =====================================================
+ * Admin - Verify Payment
+ * PUT /api/maintenance/:id/verify
+ * =====================================================
+ */
 const verifyMaintenancePayment = async (req, res) => {
 
     try {
@@ -453,6 +504,18 @@ const verifyMaintenancePayment = async (req, res) => {
 
                 success: false,
                 message: "Maintenance bill not found."
+
+            });
+
+        }
+
+        // Only submitted payments can be verified
+        if (maintenance.status !== "Payment Verification") {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Only submitted payments can be verified."
 
             });
 
@@ -505,6 +568,13 @@ const verifyMaintenancePayment = async (req, res) => {
     }
 
 };
+
+/**
+ * =====================================================
+ * Admin - Reject Payment
+ * PUT /api/maintenance/:id/reject
+ * =====================================================
+ */
 const rejectMaintenancePayment = async (req, res) => {
 
     try {
@@ -524,8 +594,23 @@ const rejectMaintenancePayment = async (req, res) => {
 
         }
 
-        maintenance.status = "Pending";
-        maintenance.remarks = remarks || "Payment rejected";
+        // Only submitted payments (online or cash request) can be rejected
+        if (!["Payment Verification", "Cash Pending"].includes(maintenance.status)) {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Only submitted payments can be rejected."
+
+            });
+
+        }
+
+      maintenance.status = "Pending";
+      maintenance.paymentMode = "";
+      maintenance.transactionId = "";
+      maintenance.paymentDate = null;
+      maintenance.remarks = remarks || "Payment rejected";
 
         await maintenance.save();
 
@@ -570,6 +655,13 @@ const rejectMaintenancePayment = async (req, res) => {
     }
 
 };
+
+/**
+ * =====================================================
+ * Admin - Mark Cash Payment Received
+ * PUT /api/maintenance/:id/cash
+ * =====================================================
+ */
 const markCashPaymentReceived = async (req, res) => {
 
     try {
@@ -582,6 +674,18 @@ const markCashPaymentReceived = async (req, res) => {
 
                 success: false,
                 message: "Maintenance bill not found."
+
+            });
+
+        }
+
+        // Already paid bills cannot be paid again
+        if (maintenance.status === "Paid") {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Bill is already paid."
 
             });
 
@@ -636,6 +740,13 @@ const markCashPaymentReceived = async (req, res) => {
     }
 
 };
+
+/**
+ * =====================================================
+ * Admin - Update Bill
+ * PUT /api/maintenance/:id
+ * =====================================================
+ */
 const updateMaintenanceBill = async (req, res) => {
 
     try {
@@ -648,6 +759,18 @@ const updateMaintenanceBill = async (req, res) => {
 
                 success: false,
                 message: "Maintenance bill not found."
+
+            });
+
+        }
+
+        // Paid bills must not be changed
+        if (maintenance.status === "Paid") {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Paid bills cannot be edited."
 
             });
 
@@ -689,6 +812,13 @@ const updateMaintenanceBill = async (req, res) => {
     }
 
 };
+
+/**
+ * =====================================================
+ * Admin - Delete Bill (soft delete)
+ * DELETE /api/maintenance/:id
+ * =====================================================
+ */
 const deleteMaintenanceBill = async (req, res) => {
 
     try {
@@ -733,6 +863,7 @@ const deleteMaintenanceBill = async (req, res) => {
     }
 
 };
+
 module.exports = {
 
     generateMaintenanceBill,

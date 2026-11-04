@@ -9,7 +9,7 @@ import { VisitorsComponent } from './pages/visitors/visitors.component';
 import { RulesComponent } from './pages/rules/rules.component';
 import { EventsComponent } from './pages/events/events.component';
 import { ProfileComponent } from './pages/profile/profile.component';
-
+import { LedgerComponent } from './pages/ledger/ledger.component';
 const routes: Routes = [
 
   {
@@ -59,6 +59,10 @@ const routes: Routes = [
       {
         path: 'events',
         component: EventsComponent
+      },
+      {
+        path: 'ledger',
+        component: LedgerComponent
       }
 
     ]

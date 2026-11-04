@@ -92,6 +92,22 @@
 
             </a>
 
+            <!-- My Ledger -->
+
+            <a
+                (click)="navigateTo(
+                    '/resident-dashboard/ledger',
+                    'My Ledger',
+                    'Loading your ledger...',
+                    'receipt_long'
+                    )">
+
+                <i class="bi bi-book-fill"></i>
+
+                <span>My Ledger</span>
+
+            </a>
+
             <a
                 (click)="navigateTo(
                     '/resident-dashboard/notices',
@@ -141,12 +157,14 @@
                 'Loading Guidelines...',
                 'gavel'
                 )">
+
                 <i class="bi bi-journal-text"></i>
 
                 <span>Society Guidelines</span>
 
-                </a>
-              <p class="menu-heading">PROFILE</p>
+            </a>
+
+            <p class="menu-heading">PROFILE</p>
 
             <a
                 (click)="navigateTo(
@@ -161,7 +179,6 @@
                 <span>My Profile</span>
 
             </a>
-
 
         </nav>
 

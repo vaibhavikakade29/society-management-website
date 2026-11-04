@@ -11,6 +11,8 @@ import { EventsComponent } from './pages/events/events.component';
 import { FormsModule } from '@angular/forms';
 import { MaintenanceComponent } from './pages/maintenance/maintenance.component';
 import { RulesComponent } from './pages/rules/rules.component';
+import { ExpensesComponent } from './pages/expenses/expenses.component';
+import { SocietyLedgerComponent } from './pages/society-ledger/society-ledger.component';
 @NgModule({
   declarations: [
     LayoutComponent,
@@ -21,7 +23,9 @@ import { RulesComponent } from './pages/rules/rules.component';
     VisitorsComponent,
     EventsComponent,
     MaintenanceComponent,
-    RulesComponent
+    RulesComponent,
+    ExpensesComponent,
+    SocietyLedgerComponent
   ],
   imports: [
     CommonModule,

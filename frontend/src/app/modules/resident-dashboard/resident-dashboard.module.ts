@@ -12,6 +12,7 @@ import { MaintenanceComponent } from './pages/maintenance/maintenance.component'
 import { EventsComponent } from './pages/events/events.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RulesComponent } from './pages/rules/rules.component';
+import { LedgerComponent } from './pages/ledger/ledger.component';
 
 @NgModule({
   declarations: [
@@ -23,7 +24,8 @@ import { RulesComponent } from './pages/rules/rules.component';
     VisitorsComponent,
     MaintenanceComponent,
     EventsComponent,
-    RulesComponent
+    RulesComponent,
+    LedgerComponent
   ],
   imports: [
     CommonModule,

@@ -32,17 +32,13 @@ export class MaintenanceComponent implements OnInit {
   selectedBill: any = null;
   editingBill = false;
 
-editBill = {
+  editBill = {
+    _id: '',
+    maintenanceAmount: 0,
+    dueDate: '',
+    remarks: ''
+  };
 
-  _id: '',
-
-  maintenanceAmount: 0,
-
-  dueDate: '',
-
-  remarks: ''
-
-};
   showDeleteModal = false;
   deleteId = '';
 
@@ -93,7 +89,7 @@ editBill = {
 
       next: (response) => {
 
-       this.bills = response.maintenanceBills || [];
+        this.bills = response.maintenanceBills || [];
 
         this.filteredBills = [...this.bills];
 
@@ -129,63 +125,56 @@ editBill = {
     }
 
   }
+
   /**
- * ==========================================
- * Generate Maintenance Bill
- * ==========================================
- */
-generateBill(): void {
+   * ==========================================
+   * Generate Maintenance Bill
+   * ==========================================
+   */
+  generateBill(): void {
 
-  if (
-    !this.bill.residentId ||
-    !this.bill.maintenanceAmount ||
-    !this.bill.billMonth ||
-    !this.bill.billYear ||
-    !this.bill.dueDate
-  ) {
+    if (
+      !this.bill.residentId ||
+      !this.bill.maintenanceAmount ||
+      !this.bill.billMonth ||
+      !this.bill.billYear ||
+      !this.bill.dueDate
+    ) {
 
-    this.showError(
-      'Please fill all required fields.'
-    );
+      this.showError('Please fill all required fields.');
 
-    return;
-
-  }
-
-  this.maintenanceService.generateBill(
-    this.bill
-  ).subscribe({
-
-    next: () => {
-
-      this.showSuccess(
-        'Maintenance Bill Generated Successfully.'
-      );
-
-      this.resetForm();
-
-      this.loadBills();
-
-    },
-
-    error: (error) => {
-
-      console.log(error);
-
-      this.showError(
-
-        error.error?.message ||
-
-        'Unable to generate maintenance bill.'
-
-      );
+      return;
 
     }
 
-  });
+    this.maintenanceService.generateBill(this.bill).subscribe({
 
-}
-    /**
+      next: () => {
+
+        this.showSuccess('Maintenance Bill Generated Successfully.');
+
+        this.resetForm();
+
+        this.loadBills();
+
+      },
+
+      error: (error) => {
+
+        console.log(error);
+
+        this.showError(
+          error.error?.message ||
+          'Unable to generate maintenance bill.'
+        );
+
+      }
+
+    });
+
+  }
+
+  /**
    * ==========================================
    * View Bill
    * ==========================================
@@ -197,29 +186,30 @@ generateBill(): void {
   }
 
   /**
- * ==========================================
- * Open Edit Bill
- * ==========================================
- */
-editMaintenanceBill(bill: any): void {
+   * ==========================================
+   * Open Edit Bill
+   * ==========================================
+   */
+  editMaintenanceBill(bill: any): void {
 
-  this.editingBill = true;
+    this.editingBill = true;
 
-  this.editBill = {
+    this.editBill = {
 
-    _id: bill._id,
+      _id: bill._id,
 
-    maintenanceAmount: bill.maintenanceAmount,
+      maintenanceAmount: bill.maintenanceAmount,
 
-    dueDate: bill.dueDate
-      ? new Date(bill.dueDate).toISOString().substring(0, 10)
-      : '',
+      dueDate: bill.dueDate
+        ? new Date(bill.dueDate).toISOString().substring(0, 10)
+        : '',
 
-    remarks: bill.remarks || ''
+      remarks: bill.remarks || ''
 
-  };
+    };
 
-}
+  }
+
   /**
    * ==========================================
    * Close Bill
@@ -251,11 +241,7 @@ editMaintenanceBill(bill: any): void {
    */
   confirmDelete(): void {
 
-    this.maintenanceService.deleteBill(
-
-      this.deleteId
-
-    ).subscribe({
+    this.maintenanceService.deleteBill(this.deleteId).subscribe({
 
       next: () => {
 
@@ -265,11 +251,48 @@ editMaintenanceBill(bill: any): void {
 
         this.loadBills();
 
-        this.showSuccess(
+        this.showSuccess('Maintenance Bill Deleted Successfully.');
 
-          'Maintenance Bill Deleted Successfully.'
+      },
 
-        );
+      error: (error) => {
+
+        console.log(error);
+
+        this.showError('Unable to delete maintenance bill.');
+
+      }
+
+    });
+
+  }
+
+  /**
+   * ==========================================
+   * Update Maintenance Bill
+   * ==========================================
+   */
+  updateBill(): void {
+
+    this.maintenanceService.updateBill(
+
+      this.editBill._id,
+
+      {
+        maintenanceAmount: this.editBill.maintenanceAmount,
+        dueDate: this.editBill.dueDate,
+        remarks: this.editBill.remarks
+      }
+
+    ).subscribe({
+
+      next: (response) => {
+
+        this.showSuccess(response.message);
+
+        this.editingBill = false;
+
+        this.loadBills();
 
       },
 
@@ -278,9 +301,8 @@ editMaintenanceBill(bill: any): void {
         console.log(error);
 
         this.showError(
-
-          'Unable to delete maintenance bill.'
-
+          error.error?.message ||
+          'Unable to update bill.'
         );
 
       }
@@ -290,146 +312,96 @@ editMaintenanceBill(bill: any): void {
   }
 
   /**
- * ==========================================
- * Update Maintenance Bill
- * ==========================================
- */
-updateBill(): void {
+   * ==========================================
+   * Close Edit Modal
+   * ==========================================
+   */
+  closeEditModal(): void {
 
-  this.maintenanceService.updateBill(
-
-    this.editBill._id,
-
-    {
-
-      maintenanceAmount: this.editBill.maintenanceAmount,
-
-      dueDate: this.editBill.dueDate,
-
-      remarks: this.editBill.remarks
-
-    }
-
-  ).subscribe({
-
-    next: (response) => {
-
-      this.showSuccess(response.message);
-
-      this.editingBill = false;
-
-      this.loadBills();
-
-    },
-
-    error: (error) => {
-
-      console.log(error);
-
-      this.showError(
-
-        error.error?.message ||
-
-        'Unable to update bill.'
-
-      );
-
-    }
-
-  });
-
-}
-/**
- * ==========================================
- * Close Edit Modal
- * ==========================================
- */
-closeEditModal(): void {
-
-  this.editingBill = false;
-
-}
-/**
- * ==========================================
- * Approve Resident Payment
- * ==========================================
- */
-approvePayment(bill: any): void {
-
-  let request;
-
-  if (bill.status === 'Cash Pending') {
-
-    request = this.maintenanceService.confirmCashPayment(bill._id);
+    this.editingBill = false;
 
   }
 
-  else {
+  /**
+   * ==========================================
+   * Approve Resident Payment
+   * (Cash Pending -> confirm cash, otherwise verify online payment)
+   * ==========================================
+   */
+  approvePayment(bill: any): void {
 
-    request = this.maintenanceService.verifyPayment(bill._id);
+    let request;
+
+    if (bill.status === 'Cash Pending') {
+
+      request = this.maintenanceService.confirmCashPayment(bill._id);
+
+    }
+
+    else {
+
+      request = this.maintenanceService.verifyPayment(bill._id);
+
+    }
+
+    request.subscribe({
+
+      next: (response: any) => {
+
+        this.showSuccess(response.message);
+
+        this.loadBills();
+
+      },
+
+      error: (error) => {
+
+        console.log(error);
+
+        this.showError(
+          error.error?.message ||
+          'Unable to verify payment.'
+        );
+
+      }
+
+    });
 
   }
 
-  request.subscribe({
+  /**
+   * ==========================================
+   * Reject Resident Payment
+   * ==========================================
+   */
+  rejectPayment(bill: any): void {
 
-    next: (response:any) => {
+    this.maintenanceService.rejectPayment(bill._id).subscribe({
 
-      this.showSuccess(response.message);
+      next: (response: any) => {
 
-      this.loadBills();
+        this.showSuccess(response.message);
 
-    },
+        this.loadBills();
 
-    error: (error) => {
+      },
 
-      console.log(error);
+      error: (error) => {
 
-      this.showError(
+        console.log(error);
 
-        error.error?.message ||
+        this.showError(
+          error.error?.message ||
+          'Unable to reject payment.'
+        );
 
-        'Unable to verify payment.'
+      }
 
-      );
+    });
 
-    }
+  }
 
-  });
-
-}
-rejectPayment(bill: any): void {
-
-  this.maintenanceService.rejectPayment(
-
-    bill._id
-
-  ).subscribe({
-
-    next: (response:any) => {
-
-      this.showSuccess(response.message);
-
-      this.loadBills();
-
-    },
-
-    error: (error) => {
-
-      console.log(error);
-
-      this.showError(
-
-        error.error?.message ||
-
-        'Unable to reject payment.'
-
-      );
-
-    }
-
-  });
-
-}  /**
+  /**
    * ==========================================
    * Cancel Delete
    * ==========================================
@@ -482,7 +454,7 @@ rejectPayment(bill: any): void {
 
       billYear: new Date().getFullYear(),
 
-      maintenanceAmount:0,
+      maintenanceAmount: 0,
 
       dueDate: '',
 
@@ -545,38 +517,33 @@ rejectPayment(bill: any): void {
 
     return this.bills.filter(
 
-      (bill: any) =>
-
-        bill.status === 'Paid'
+      (bill: any) => bill.status === 'Paid'
 
     ).length;
 
   }
-get pendingBills(): number {
 
-  return this.bills.filter(
+  get pendingBills(): number {
 
-    (bill: any) =>
+    return this.bills.filter(
 
-      bill.status === 'Pending' ||
+      (bill: any) =>
 
-      bill.status === 'Payment Verification'
+        bill.status === 'Pending' ||
 
-  ).length;
+        bill.status === 'Payment Verification' ||
 
-}
+        bill.status === 'Cash Pending'
+
+    ).length;
+
+  }
 
   get totalCollection(): number {
 
     return this.bills
 
-      .filter(
-
-        (bill: any) =>
-
-          bill.status === 'Paid'
-
-      )
+      .filter((bill: any) => bill.status === 'Paid')
 
       .reduce(
 

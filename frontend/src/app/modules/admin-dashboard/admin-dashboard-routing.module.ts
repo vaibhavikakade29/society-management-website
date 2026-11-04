@@ -9,7 +9,8 @@ import { ComplaintsComponent } from './pages/complaints/complaints.component';
 import { VisitorsComponent } from './pages/visitors/visitors.component';
 import { RulesComponent } from './pages/rules/rules.component';
 import { EventsComponent } from './pages/events/events.component';
-
+import { ExpensesComponent } from './pages/expenses/expenses.component';
+import { SocietyLedgerComponent } from './pages/society-ledger/society-ledger.component';
 const routes: Routes = [
 
   {
@@ -44,6 +45,10 @@ const routes: Routes = [
         component: ComplaintsComponent
       },
       {
+        path: 'expenses',
+        component: ExpensesComponent
+      },
+      {
         path: 'maintenance',
         component: MaintenanceComponent
       },
@@ -59,7 +64,11 @@ const routes: Routes = [
       {
         path: 'events',
         component: EventsComponent
-      }
+      },
+      {
+        path: 'society-ledger',
+        component: SocietyLedgerComponent
+      },
 
     ]
   }

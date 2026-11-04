@@ -1,0 +1,208 @@
+<div class="page">
+
+  <h2>🧾 Expense Management</h2>
+
+  <!-- Messages -->
+  <div class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Summary -->
+  <div class="stats-container">
+
+    <div class="stat-card">
+      <h3>₹ {{ totalAmount }}</h3>
+      <p>Total Expenses (filtered)</p>
+    </div>
+
+    <div class="stat-card green">
+      <h3>{{ expenses.length }}</h3>
+      <p>Expense Entries</p>
+    </div>
+
+  </div>
+
+  <!-- Add / Edit Form -->
+  <div class="expense-form">
+
+    <h3>{{ editingId ? 'Edit Expense' : 'Add Expense' }}</h3>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Title</label>
+        <input
+          type="text"
+          placeholder="e.g. Common area electricity bill"
+          [(ngModel)]="form.title">
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select [(ngModel)]="form.category">
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input
+          type="number"
+          min="0"
+          [(ngModel)]="form.amount">
+      </div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input
+          type="date"
+          [(ngModel)]="form.expenseDate">
+      </div>
+
+      <div class="form-group">
+        <label>Payment Mode</label>
+        <select [(ngModel)]="form.paymentMode">
+          <option *ngFor="let m of paymentModes" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label>Remarks</label>
+        <textarea
+          rows="3"
+          [(ngModel)]="form.remarks">
+        </textarea>
+      </div>
+
+    </div>
+
+    <div class="button-group">
+
+      <button class="save-btn" (click)="saveExpense()">
+        {{ editingId ? 'Update Expense' : 'Add Expense' }}
+      </button>
+
+      <button
+        class="cancel-btn"
+        *ngIf="editingId"
+        (click)="resetForm()">
+        Cancel Edit
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+
+    <select [(ngModel)]="filterMonth" (change)="loadExpenses()">
+      <option *ngFor="let m of months" [value]="m.value">{{ m.name }}</option>
+    </select>
+
+    <input
+      type="number"
+      placeholder="Year"
+      [(ngModel)]="filterYear"
+      (change)="loadExpenses()">
+
+    <select [(ngModel)]="filterCategory" (change)="loadExpenses()">
+      <option value="">All Categories</option>
+      <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+    </select>
+
+    <button class="clear-btn" (click)="clearFilters()">
+      Clear
+    </button>
+
+  </div>
+
+  <!-- Expense Table -->
+  <div class="bill-list">
+
+    <h3>Expenses</h3>
+
+    <table *ngIf="expenses.length > 0">
+
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Payment Mode</th>
+          <th>Amount</th>
+          <th>Remarks</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let expense of expenses">
+
+          <td>{{ expense.expenseDate | date:'dd/MM/yyyy' }}</td>
+
+          <td class="left">{{ expense.title }}</td>
+
+          <td><span class="tag">{{ expense.category }}</span></td>
+
+          <td>{{ expense.paymentMode }}</td>
+
+          <td class="amount">₹ {{ expense.amount }}</td>
+
+          <td class="left">{{ expense.remarks || '--' }}</td>
+
+          <td>
+            <div class="action-buttons">
+
+              <button class="edit-btn" (click)="editExpense(expense)">
+                Edit
+              </button>
+
+              <button class="delete-btn" (click)="openDeleteModal(expense._id)">
+                Delete
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+      </tbody>
+
+    </table>
+
+    <p *ngIf="expenses.length === 0">
+      No expenses found.
+    </p>
+
+  </div>
+
+  <!-- Delete Modal -->
+  <div class="modal" *ngIf="showDeleteModal">
+
+    <div class="modal-content">
+
+      <h2>Delete Expense</h2>
+
+      <p>Are you sure you want to delete this expense?</p>
+
+      <div class="button-group">
+
+        <button class="delete-btn" (click)="confirmDelete()">
+          Yes, Delete
+        </button>
+
+        <button class="cancel-btn" (click)="cancelDelete()">
+          Cancel
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
