@@ -1,397 +1,363 @@
+
 <!-- ==========================================================
-     MAIN ADMIN LAYOUT CONTAINER
+     MAIN ADMIN LAYOUT
 =========================================================== -->
 
 <div class="dashboard-container">
-<!-- Mobile Overlay -->
 
-<div
-    class="sidebar-overlay"
-    *ngIf="sidebarOpen"
-    (click)="toggleSidebar()">
+    <!-- SIDEBAR OVERLAY -->
+    <div
+        class="sidebar-overlay"
+        *ngIf="sidebarOpen"
+        (click)="toggleSidebar()">
+    </div>
 
-</div>
-   <!-- ==========================================================
-     SIDEBAR
-=========================================================== -->
+    <!-- ======================================================
+         SIDEBAR
+    ======================================================= -->
 
-<aside
-    class="sidebar"
-    [class.open]="sidebarOpen">
+    <aside
+        class="sidebar"
+        [class.open]="sidebarOpen">
 
-    <!-- Logo -->
+        <!-- LOGO -->
+        <div class="logo-section">
 
-    <div class="logo-section">
+            <img
+                src="assets/images/logo1.png"
+                alt="Vighnahar Logo"
+                class="logo">
 
-        <img
-            src="assets/images/logo1.png"
-            alt="Logo"
-            class="logo">
-
-        <div class="logo-details">
-
-            <h2>Vighnahar Residence</h2>
+            <div class="logo-details">
+                <h2>Vighnahar Residence</h2>
+            </div>
 
         </div>
 
-    </div>
+        <!-- NAVIGATION -->
+        <nav class="menu">
 
-    <!-- Navigation -->
+            <p class="menu-heading">MAIN</p>
 
-    <nav class="menu">
+            <a (click)="navigateTo(
+                '/admin-dashboard/dashboard',
+                'Dashboard',
+                'Loading dashboard...',
+                'dashboard'
+            ); closeSidebar()">
 
-    <p class="menu-heading">
-        MAIN
-    </p>
+                <i class="bi bi-grid-fill"></i>
+                <span>Dashboard</span>
 
-    <a
-        (click)="navigateTo(
-            '/admin-dashboard/dashboard',
-            'Dashboard',
-            'Loading dashboard...',
-            'dashboard'
-        )">
+            </a>
 
-        <i class="bi bi-grid-fill"></i>
 
-        <span>Dashboard</span>
+            <p class="menu-heading">MANAGEMENT</p>
 
-    </a>
+            <a (click)="navigateTo(
+                '/admin-dashboard/residents',
+                'Residents',
+                'Opening resident records...',
+                'groups'
+            ); closeSidebar()">
 
-    <p class="menu-heading">
-        MANAGEMENT
-    </p>
+                <i class="bi bi-people-fill"></i>
+                <span>Residents</span>
 
-    <a
-        (click)="navigateTo(
-            '/admin-dashboard/residents',
-            'Residents',
-            'Opening resident records...',
-            'groups'
-        )">
+            </a>
 
-        <i class="bi bi-people-fill"></i>
+            <a (click)="navigateTo(
+                '/admin-dashboard/visitors',
+                'Visitors',
+                'Loading visitor management...',
+                'badge'
+            ); closeSidebar()">
 
-        <span>Residents</span>
+                <i class="bi bi-person-walking"></i>
+                <span>Visitors</span>
 
-    </a>
+            </a>
 
-    <a
-        (click)="navigateTo(
-            '/admin-dashboard/visitors',
-            'Visitors',
-            'Loading visitor management...',
-            'badge'
-        )">
+            <a (click)="navigateTo(
+                '/admin-dashboard/maintenance',
+                'Maintenance',
+                'Loading maintenance bills...',
+                'payments'
+            ); closeSidebar()">
 
-        <i class="bi bi-person-walking"></i>
+                <i class="bi bi-credit-card-fill"></i>
+                <span>Maintenance</span>
 
-        <span>Visitors</span>
+            </a>
 
-    </a>
 
-    <a
-        (click)="navigateTo(
-            '/admin-dashboard/maintenance',
-            'Maintenance',
-            'Loading maintenance bills...',
-            'payments'
-        )">
+            <p class="menu-heading">COMMUNICATION</p>
 
-        <i class="bi bi-credit-card-fill"></i>
+            <a (click)="navigateTo(
+                '/admin-dashboard/notices',
+                'Notice Board',
+                'Opening society notices...',
+                'campaign'
+            ); closeSidebar()">
 
-        <span>Maintenance</span>
+                <i class="bi bi-megaphone-fill"></i>
+                <span>Notices</span>
 
-    </a>
+            </a>
 
-    <p class="menu-heading">
-        COMMUNICATION
-    </p>
+            <a (click)="navigateTo(
+                '/admin-dashboard/events',
+                'Events',
+                'Loading upcoming events...',
+                'event'
+            ); closeSidebar()">
 
-    <a
-        (click)="navigateTo(
-            '/admin-dashboard/notices',
-            'Notice Board',
-            'Opening society notices...',
-            'campaign'
-        )">
+                <i class="bi bi-calendar-event-fill"></i>
+                <span>Events</span>
 
-        <i class="bi bi-megaphone-fill"></i>
+            </a>
 
-        <span>Notices</span>
+            <a (click)="navigateTo(
+                '/admin-dashboard/rules',
+                'Society Guidelines',
+                'Loading Society Guidelines...',
+                'gavel'
+            ); closeSidebar()">
 
-    </a>
+                <i class="bi bi-journal-text"></i>
+                <span>Society Guidelines</span>
 
-    <a
-        (click)="navigateTo(
-            '/admin-dashboard/events',
-            'Events',
-            'Loading upcoming events...',
-            'event'
-        )">
+            </a>
 
-        <i class="bi bi-calendar-event-fill"></i>
 
-        <span>Events</span>
+            <p class="menu-heading">SUPPORT</p>
 
-    </a>
-    <a
-        (click)="navigateTo(
-        '/admin-dashboard/rules',
-        '📜 Society Guidelines',
-        'Loading Society Guidelines...',
-        'gavel'
-        )">
-        <i class="bi bi-journal-text"></i>
+            <a (click)="navigateTo(
+                '/admin-dashboard/expenses',
+                'Expenses',
+                'Loading expenses...',
+                'receipt_long'
+            ); closeSidebar()">
 
-        <span>Society Guidelines</span>
+                <i class="bi bi-wallet2"></i>
+                <span>Expenses</span>
 
-        </a>
+            </a>
 
-    <p class="menu-heading">
-        SUPPORT
-    </p>
-        <a
-        (click)="navigateTo(
-            '/admin-dashboard/expenses',
-            'Expenses',
-            'Loading expenses...',
-            'receipt_long'
-        )">
+            <a (click)="navigateTo(
+                '/admin-dashboard/complaints',
+                'Complaints',
+                'Opening complaint management...',
+                'report_problem'
+            ); closeSidebar()">
 
-        <i class="bi bi-wallet2"></i>
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>Complaints</span>
 
-        <span>Expenses</span>
+            </a>
 
-    </a>
+            <a (click)="navigateTo(
+                '/admin-dashboard/society-ledger',
+                'Society Ledger',
+                'Loading society ledger...',
+                'account_balance'
+            ); closeSidebar()">
 
-    <a
-        (click)="navigateTo(
-            '/admin-dashboard/complaints',
-            'Complaints',
-            'Opening complaint management...',
-            'report_problem'
-        )">
+                <i class="bi bi-journal-bookmark-fill"></i>
+                <span>Society Ledger</span>
 
-        <i class="bi bi-exclamation-triangle-fill"></i>
+            </a>
 
-        <span>Complaints</span>
+        </nav>
 
-    </a>
-        <a
-        (click)="navigateTo(
-            '/admin-dashboard/society-ledger',
-            'Society Ledger',
-            'Loading society ledger...',
-            'account_balance'
-        )">
 
-        <i class="bi bi-journal-bookmark-fill"></i>
+        <!-- SIDEBAR FOOTER -->
+        <div class="sidebar-footer">
 
-        <span>Society Ledger</span>
+            <button
+                class="logout-btn"
+                (click)="logout()">
 
-    </a>
+                <i class="bi bi-box-arrow-right"></i>
+                Logout
 
-</nav>
-    <!-- Footer -->
+            </button>
 
-    <div class="sidebar-footer">
+        </div>
 
-        <button
-            class="logout-btn"
-            (click)="logout()">
+    </aside>
 
-            <i class="bi bi-box-arrow-right"></i>
 
-            Logout
-
-        </button>
-
-    </div>
-
-</aside>
-    <!-- ==========================================================
-         MAIN CONTENT SECTION
-    =========================================================== -->
+    <!-- ======================================================
+         MAIN CONTENT
+    ======================================================= -->
 
     <main class="main-content">
 
-        <!-- ======================================================
-             HEADER
-        ======================================================= -->
+        <!-- TOP HEADER -->
+        <header class="top-header">
 
-        <!-- ==========================================================
-     TOP HEADER
-=========================================================== -->
+            <!-- LEFT HEADER -->
+            <div class="header-left">
 
-<header class="top-header">
+                <!-- SIDEBAR TOGGLE BUTTON -->
+                <button
+                    type="button"
+                    class="sidebar-toggle"
+                    (click)="toggleSidebar()"
+                    [attr.aria-expanded]="sidebarOpen"
+                    aria-label="Toggle navigation sidebar">
 
-    <!-- Left Side -->
+                    <i
+                        class="bi"
+                        [ngClass]="sidebarOpen
+                            ? 'bi-x-lg'
+                            : 'bi-list'">
+                    </i>
 
-    <div class="header-left">
-
-        <span class="page-title">
-
-           Admin Dashboard
-
-        </span>
-
-        <h1>
-
-            {{ greeting }}, Vinayak Gajanan Patil 👋
-
-        </h1>
-
-        <p>
-
-            Welcome back to Vighnahar Residence Society Management System.
-
-        </p>
-
-        <small>
-
-            {{ todayDate }}
-
-        </small>
-
-    </div>
+                </button>
 
 
-    <!-- Right Side -->
-
-    <div class="header-right">
-
-        <!-- Notification -->
-
-        <div class="notification-wrapper">
-
-            <div
-                class="notification-bell"
-                (click)="toggleNotifications()">
-
-                <i class="bi bi-bell-fill bell-icon"
-                    [class.shake]="notificationCount>0">
-
-                </i>
-
-                <span
-                    *ngIf="notificationCount>0"
-                    class="notification-count">
-
-                    {{ notificationCount }}
-
+                <span class="page-title">
+                    Admin Dashboard
                 </span>
+
+                <h1>
+                    {{ greeting }}, Vinayak Gajanan Patil 👋
+                </h1>
+
+                <p>
+                    Welcome back to Vighnahar Residence
+                    Society Management System.
+                </p>
+
+                <small>
+                    {{ todayDate }}
+                </small>
 
             </div>
 
 
-            <!-- Notification Dropdown -->
+            <!-- RIGHT HEADER -->
+            <div class="header-right">
 
-            <div
-                class="notification-dropdown"
-                *ngIf="showNotifications">
-
-                <div class="dropdown-header">
-
-                    <h4>
-
-                        Notifications
-
-                    </h4>
+                <!-- NOTIFICATIONS -->
+                <div class="notification-wrapper">
 
                     <button
-                        class="mark-read-btn"
-                        (click)="markAllRead()">
+                        type="button"
+                        class="notification-bell"
+                        (click)="toggleNotifications()"
+                        aria-label="Notifications">
 
-                        Mark All Read
+                        <i
+                            class="bi bi-bell-fill bell-icon"
+                            [class.shake]="notificationCount > 0">
+                        </i>
+
+                        <span
+                            *ngIf="notificationCount > 0"
+                            class="notification-count">
+
+                            {{ notificationCount }}
+
+                        </span>
 
                     </button>
 
+
+                    <!-- NOTIFICATION DROPDOWN -->
+                    <div
+                        class="notification-dropdown"
+                        *ngIf="showNotifications">
+
+                        <div class="dropdown-header">
+
+                            <h4>Notifications</h4>
+
+                            <button
+                                class="mark-read-btn"
+                                (click)="markAllRead()">
+
+                                Mark All Read
+
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            class="notification-item"
+                            *ngFor="let notification of notifications">
+
+                            <strong>
+                                {{ notification.title }}
+                            </strong>
+
+                            <p>
+                                {{ notification.message }}
+                            </p>
+
+                            <small>
+                                {{ notification.createdDate }}
+                            </small>
+
+                            <br>
+
+                            <button
+                                *ngIf="notification.type === 'registration'"
+                                class="view-resident-btn"
+                                (click)="openResidentsPage(notification)">
+
+                                View Resident
+
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            class="empty-notification"
+                            *ngIf="notifications.length === 0">
+
+                            No Notifications Available
+
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div
-                    class="notification-item"
-                    *ngFor="let notification of notifications">
 
-                    <strong>
+                <!-- ADMIN PROFILE -->
+                <div class="admin-profile">
 
-                        {{ notification.title }}
+                    <div class="admin-avatar">
 
-                    </strong>
+                        <i class="bi bi-person-fill"></i>
 
-                    <p>
+                    </div>
 
-                        {{ notification.message }}
+                    <div class="admin-details">
 
-                    </p>
+                        <h3>Admin</h3>
 
-                    <small>
+                        <span>
+                            Society Administrator
+                        </span>
 
-                        {{ notification.createdDate }}
-
-                    </small>
-
-                    <br>
-
-                    <button
-                        *ngIf="notification.type==='registration'"
-                        class="view-resident-btn"
-                        (click)="openResidentsPage(notification)">
-
-                        View Resident
-
-                    </button>
-
-                </div>
-
-                <div
-                    class="empty-notification"
-                    *ngIf="notifications.length==0">
-
-                    No Notifications Available
+                    </div>
 
                 </div>
 
             </div>
 
-        </div>
+        </header>
 
 
-        <!-- Admin Card -->
-
-        <div class="admin-profile">
-
-            <div class="admin-avatar">
-
-                <i class="bi bi-person-fill"></i>
-
-            </div>
-
-            <div class="admin-details">
-
-                <h3>
-
-                    Admin
-
-                </h3>
-
-                <span>
-
-                    Society Administrator
-
-                </span>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</header>
-        <!-- ======================================================
+        <!-- ==================================================
              PAGE CONTENT
-             Dashboard and Other Pages Will Load Here
-        ======================================================= -->
+        =================================================== -->
 
         <section class="page-content">
 
