@@ -51,4 +51,11 @@ export class NotificationService {
 
   }
 
+  // Clear notifications only for the currently logged-in user
+  clearAllNotifications(): Observable<any> {
+
+    return this.http.delete(`${this.API}/clear-all`);
+
+  }
+
 }

@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { NoticeService } from 'src/app/core/services/notice.service';
 
 @Component({
@@ -6,7 +7,7 @@ import { NoticeService } from 'src/app/core/services/notice.service';
   templateUrl: './notices.component.html',
   styleUrls: ['./notices.component.css']
 })
-export class NoticesComponent implements OnInit {
+export class NoticesComponent implements OnInit, OnDestroy {
 
   notice: any = {
     title: '',
@@ -29,37 +30,46 @@ export class NoticesComponent implements OnInit {
   successMessage: string = '';
   errorMessage: string = '';
 
+  // Success popup
+  showSuccessPopup: boolean = false;
+  popupMessage: string = '';
+  private popupTimer: ReturnType<typeof setTimeout> | null = null;
+
   showDeleteModal: boolean = false;
   deleteNoticeId: string = '';
 
   constructor(
-    private noticeService: NoticeService,
+    private noticeService: NoticeService
   ) {}
 
   ngOnInit(): void {
     this.loadNotices();
   }
 
+  ngOnDestroy(): void {
+    this.clearPopupTimer();
+  }
+
   // =========================
   // LOAD NOTICES
   // =========================
   loadNotices(): void {
-  this.noticeService.getAllNotices().subscribe({
-    next: (response) => {
+    this.noticeService.getAllNotices().subscribe({
+      next: (response) => {
+        console.log('NOTICES:', response.notices);
 
-      console.log("NOTICES:", response.notices);
+        this.notices = response.notices || [];
+        this.applySearch();
+      },
+      error: (error) => {
+        console.log(error);
+        this.showError('Failed to load notices');
+      }
+    });
+  }
 
-      this.notices = response.notices || [];
-      this.filteredNotices = [...this.notices];
-
-    },
-    error: (error) => {
-      console.log(error);
-    }
-  });
-}
   // =========================
-  // CREATE NOTICE
+  // CREATE / PUBLISH NOTICE
   // =========================
   publishNotice(): void {
 
@@ -77,14 +87,49 @@ export class NoticesComponent implements OnInit {
 
     this.noticeService.createNotice(this.notice).subscribe({
       next: (res: any) => {
+
         this.loadNotices();
         this.resetForm();
-        this.showSuccess(res.message);
+
+        // Show popup only after successful API response
+        this.showPublishSuccessPopup(
+          'Notice published successfully!'
+        );
       },
       error: (err) => {
-        this.showError(err.error?.message || 'Failed to create notice');
+        this.showError(
+          err.error?.message || 'Failed to create notice'
+        );
       }
     });
+  }
+
+  // =========================
+  // SUCCESS POPUP
+  // =========================
+  showPublishSuccessPopup(message: string): void {
+
+    this.clearPopupTimer();
+
+    this.popupMessage = message;
+    this.showSuccessPopup = true;
+
+    this.popupTimer = setTimeout(() => {
+      this.closeSuccessPopup();
+    }, 3000);
+  }
+
+  closeSuccessPopup(): void {
+    this.showSuccessPopup = false;
+    this.popupMessage = '';
+    this.clearPopupTimer();
+  }
+
+  private clearPopupTimer(): void {
+    if (this.popupTimer) {
+      clearTimeout(this.popupTimer);
+      this.popupTimer = null;
+    }
   }
 
   // =========================
@@ -96,13 +141,19 @@ export class NoticesComponent implements OnInit {
   }
 
   updateNotice(): void {
-    this.noticeService.updateNotice(this.notice._id, this.notice).subscribe({
+
+    this.noticeService.updateNotice(
+      this.notice._id,
+      this.notice
+    ).subscribe({
       next: (res: any) => {
         this.loadNotices();
         this.resetForm();
-        this.showSuccess(res.message);
+        this.showSuccess(res.message || 'Notice updated successfully');
       },
-      error: () => this.showError('Update failed')
+      error: () => {
+        this.showError('Update failed');
+      }
     });
   }
 
@@ -120,14 +171,23 @@ export class NoticesComponent implements OnInit {
   }
 
   confirmDelete(): void {
+
+    if (!this.deleteNoticeId) {
+      return;
+    }
+
     this.noticeService.deleteNotice(this.deleteNoticeId).subscribe({
       next: (res: any) => {
         this.loadNotices();
+
         this.showDeleteModal = false;
         this.deleteNoticeId = '';
-        this.showSuccess(res.message);
+
+        this.showSuccess(res.message || 'Notice deleted successfully');
       },
-      error: () => this.showError('Delete failed')
+      error: () => {
+        this.showError('Delete failed');
+      }
     });
   }
 
@@ -146,11 +206,15 @@ export class NoticesComponent implements OnInit {
   // SEARCH
   // =========================
   searchNotice(): void {
-    const search = this.searchText.toLowerCase();
+    this.applySearch();
+  }
+
+  private applySearch(): void {
+    const search = this.searchText.toLowerCase().trim();
 
     this.filteredNotices = this.notices.filter(n =>
-      n.title.toLowerCase().includes(search) ||
-      n.noticeType.toLowerCase().includes(search)
+      (n.title || '').toLowerCase().includes(search) ||
+      (n.noticeType || '').toLowerCase().includes(search)
     );
   }
 
@@ -162,7 +226,7 @@ export class NoticesComponent implements OnInit {
   }
 
   // =========================
-  // RESET
+  // RESET FORM
   // =========================
   resetForm(): void {
     this.notice = {
@@ -174,24 +238,31 @@ export class NoticesComponent implements OnInit {
       isPinned: false,
       expiryDate: ''
     };
+
     this.isEditMode = false;
   }
 
   // =========================
-  // MESSAGES
+  // SUCCESS / ERROR MESSAGES
   // =========================
   showSuccess(msg: string): void {
     this.successMessage = msg;
-    setTimeout(() => this.successMessage = '', 3000);
+
+    setTimeout(() => {
+      this.successMessage = '';
+    }, 3000);
   }
 
   showError(msg: string): void {
     this.errorMessage = msg;
-    setTimeout(() => this.errorMessage = '', 3000);
+
+    setTimeout(() => {
+      this.errorMessage = '';
+    }, 3000);
   }
 
   // =========================
-  // STATS
+  // STATISTICS
   // =========================
   get totalNotices(): number {
     return this.notices.length;

@@ -57,8 +57,16 @@ const notificationSchema = new mongoose.Schema(
         required: true
     },
 
-    // Residents who have read this notification
+    // Users who have read this notification
     readBy: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User"
+        }
+    ],
+
+    // Users who cleared this notification from their own drawer
+    clearedBy: [
         {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User"

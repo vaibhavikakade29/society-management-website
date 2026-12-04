@@ -1,29 +1,23 @@
+
 <div class="page">
 
   <h2>📢 Notices Management</h2>
 
   <!-- Success Message -->
-
   <div
     class="success-message"
     *ngIf="successMessage">
-
     {{ successMessage }}
-
   </div>
 
   <!-- Error Message -->
-
   <div
     class="error-message"
     *ngIf="errorMessage">
-
     {{ errorMessage }}
-
   </div>
 
   <!-- Statistics -->
-
   <div class="stats-container">
 
     <div class="stat-card">
@@ -44,7 +38,6 @@
   </div>
 
   <!-- Notice Form -->
-
   <div class="notice-form">
 
     <h3>
@@ -63,97 +56,33 @@
     </textarea>
 
     <select [(ngModel)]="notice.noticeType">
-
-      <option value="">
-        Select Notice Type
-      </option>
-
-      <option value="Maintenance">
-        Maintenance
-      </option>
-
-      <option value="Meeting">
-        Meeting
-      </option>
-
-      <option value="Festival">
-        Festival
-      </option>
-
-      <option value="Emergency">
-        Emergency
-      </option>
-
-      <option value="General">
-        General
-      </option>
-
+      <option value="">Select Notice Type</option>
+      <option value="Maintenance">Maintenance</option>
+      <option value="Meeting">Meeting</option>
+      <option value="Festival">Festival</option>
+      <option value="Emergency">Emergency</option>
+      <option value="General">General</option>
     </select>
+
     <select [(ngModel)]="notice.priority">
+      <option value="">Select Priority</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
 
-  <option value="">
-    Select Priority
-  </option>
-
-  <option value="High">
-    High
-  </option>
-
-  <option value="Medium">
-    Medium
-  </option>
-
-  <option value="Low">
-    Low
-  </option>
-
-</select>
     <select [(ngModel)]="notice.visibleTo">
-
-      <option value="">
-        Visible To
-      </option>
-
-      <option value="all">
-        All Residents
-      </option>
-
-      <option value="owner">
-        Owners Only
-      </option>
-
-      <option value="tenant">
-        Tenants Only
-      </option>
-
-      <option value="A">
-        Wing A
-      </option>
-
-      <option value="B">
-        Wing B
-      </option>
-
-      <option value="C">
-        Wing C
-      </option>
-
-      <option value="D">
-        Wing D
-      </option>
-
-      <option value="E">
-        Wing E
-      </option>
-
-      <option value="F">
-        Wing F
-      </option>
-
-      <option value="G">
-        Wing G
-      </option>
-
+      <option value="">Visible To</option>
+      <option value="all">All Residents</option>
+      <option value="owner">Owners Only</option>
+      <option value="tenant">Tenants Only</option>
+      <option value="A">Wing A</option>
+      <option value="B">Wing B</option>
+      <option value="C">Wing C</option>
+      <option value="D">Wing D</option>
+      <option value="E">Wing E</option>
+      <option value="F">Wing F</option>
+      <option value="G">Wing G</option>
     </select>
 
     <input
@@ -164,36 +93,28 @@
       *ngIf="!isEditMode"
       class="publish-btn"
       (click)="publishNotice()">
-
       Publish Notice
-
     </button>
 
     <button
       *ngIf="isEditMode"
       class="publish-btn"
       (click)="updateNotice()">
-
       Update Notice
-
     </button>
 
   </div>
 
   <!-- Search -->
-
   <div class="search-box">
-
     <input
       type="text"
       placeholder="Search Notice by Title or Type"
       [(ngModel)]="searchText"
       (input)="searchNotice()">
-
   </div>
 
   <!-- Notice List -->
-
   <div class="notice-list">
 
     <h3>Published Notices</h3>
@@ -201,9 +122,7 @@
     <table>
 
       <thead>
-
         <tr>
-
           <th>Title</th>
           <th>Type</th>
           <th>Visible To</th>
@@ -212,9 +131,7 @@
           <th>Created Date</th>
           <th>Expiry Date</th>
           <th>Actions</th>
-
         </tr>
-
       </thead>
 
       <tbody>
@@ -228,51 +145,47 @@
           <td>{{ notice.visibleTo }}</td>
 
           <td>
-
             <span
               [class.active]="getStatus(notice.expiryDate) === 'Active'"
               [class.expired]="getStatus(notice.expiryDate) === 'Expired'">
-
               {{ getStatus(notice.expiryDate) }}
-
             </span>
-
           </td>
 
           <td>{{ notice.createdBy?.fullName }}</td>
 
           <td>{{ notice.createdAt | date:'medium' }}</td>
 
-          <td>{{ notice.expiryDate }}</td>
+          <td>{{ notice.expiryDate | date:'mediumDate' }}</td>
 
           <td>
 
             <button
               class="view-btn"
               (click)="viewNotice(notice)">
-
               View
-
             </button>
 
             <button
               class="edit-btn"
               (click)="editNotice(notice)">
-
               Edit
-
             </button>
 
             <button
               class="delete-btn"
               (click)="openDeleteModal(notice._id)">
-
               Delete
-
             </button>
 
           </td>
 
+        </tr>
+
+        <tr *ngIf="filteredNotices.length === 0">
+          <td colspan="8" class="no-data">
+            No notices found.
+          </td>
         </tr>
 
       </tbody>
@@ -283,8 +196,39 @@
 
 </div>
 
-<!-- View Notice Modal -->
+<!-- =========================
+     PUBLISH SUCCESS POPUP
+========================= -->
+<div
+  class="success-overlay"
+  *ngIf="showSuccessPopup"
+  (click)="closeSuccessPopup()">
 
+  <div
+    class="success-popup"
+    (click)="$event.stopPropagation()">
+
+    <div class="success-icon">
+      ✓
+    </div>
+
+    <h2>Notice Published Successfully!</h2>
+
+    <p>{{ popupMessage }}</p>
+
+    <button
+      class="popup-ok-btn"
+      (click)="closeSuccessPopup()">
+      OK
+    </button>
+
+  </div>
+
+</div>
+
+<!-- =========================
+     VIEW NOTICE MODAL
+========================= -->
 <div
   class="modal"
   *ngIf="selectedNotice">
@@ -314,18 +258,18 @@
     </p>
 
     <p>
-     <strong>Created By:</strong> 
-     {{ selectedNotice.createdBy?.fullName }}
+      <strong>Created By:</strong>
+      {{ selectedNotice.createdBy?.fullName }}
     </p>
 
     <p>
       <strong>Created Date:</strong>
-      {{ selectedNotice.createdDate }}
+      {{ selectedNotice.createdAt | date:'medium' }}
     </p>
 
     <p>
       <strong>Expiry Date:</strong>
-      {{ selectedNotice.expiryDate }}
+      {{ selectedNotice.expiryDate | date:'mediumDate' }}
     </p>
 
     <p>
@@ -336,17 +280,16 @@
     <button
       class="close-btn"
       (click)="closeNotice()">
-
       Close
-
     </button>
 
   </div>
 
 </div>
 
-<!-- Delete Confirmation Modal -->
-
+<!-- =========================
+     DELETE CONFIRMATION MODAL
+========================= -->
 <div
   class="modal"
   *ngIf="showDeleteModal">
@@ -362,17 +305,13 @@
     <button
       class="delete-btn"
       (click)="confirmDelete()">
-
       Yes Delete
-
     </button>
 
     <button
       class="close-btn"
       (click)="cancelDelete()">
-
       Cancel
-
     </button>
 
   </div>

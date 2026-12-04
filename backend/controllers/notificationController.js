@@ -100,7 +100,8 @@ const getAdminNotifications = async (req, res) => {
         const notifications = await Notification.find({
 
             isActive: true,
-            recipientType: "Admin"
+            recipientType: "Admin",
+            clearedBy: { $ne: req.user._id }
 
         })
 
@@ -152,6 +153,7 @@ const getResidentNotifications = async (req, res) => {
         const notifications = await Notification.find({
 
             isActive: true,
+            clearedBy: { $ne: req.user._id },
 
             $or: [
 
@@ -325,6 +327,46 @@ const deleteNotification = async (req, res) => {
 };
 /**
  * ======================================================
+ * Clear notifications for the currently logged-in user
+ * DELETE /api/notifications/clear-all
+ * ======================================================
+ */
+const clearAllNotifications = async (req, res) => {
+    try {
+        let filter = {
+            isActive: true,
+            clearedBy: { $ne: req.user._id }
+        };
+
+        if (req.user.role === "admin") {
+            filter.recipientType = "Admin";
+        } else {
+            filter.$or = [
+                { recipientType: "Resident", recipientId: req.user._id },
+                { recipientType: "All Residents" }
+            ];
+        }
+
+        await Notification.updateMany(
+            filter,
+            { $addToSet: { clearedBy: req.user._id } }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Notifications cleared successfully."
+        });
+    } catch (error) {
+        console.error("Clear Notifications Error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Server Error."
+        });
+    }
+};
+
+/**
+ * ======================================================
  * Get Unread Notification Count
  * GET /api/notifications/unread-count
  * ======================================================
@@ -337,6 +379,7 @@ const getUnreadCount = async (req, res) => {
         let filter = {
 
             isActive: true,
+            clearedBy: { $ne: req.user._id },
 
             readBy: {
                 $ne: req.user._id
@@ -410,6 +453,7 @@ module.exports = {
     markNotificationAsRead,
 
     deleteNotification,
+    clearAllNotifications,
     getUnreadCount
 
 };

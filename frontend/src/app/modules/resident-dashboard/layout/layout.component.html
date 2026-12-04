@@ -291,13 +291,20 @@
 
                             </h4>
 
-                            <button
-                                class="mark-read-btn"
-                                (click)="markAllRead()">
+                            <div class="notification-actions">
+                                <button
+                                    class="mark-read-btn"
+                                    (click)="markAllRead()">
+                                    Mark All Read
+                                </button>
 
-                                Mark All Read
-
-                            </button>
+                                <button
+                                    class="clear-notifications-btn"
+                                    (click)="clearAllNotifications()"
+                                    [disabled]="notifications.length === 0">
+                                    Clear All
+                                </button>
+                            </div>
 
                         </div>
 

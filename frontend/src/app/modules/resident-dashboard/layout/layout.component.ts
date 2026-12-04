@@ -182,6 +182,10 @@ toggleNotifications(): void {
 
   this.showNotifications = !this.showNotifications;
 
+  if (this.showNotifications) {
+    this.loadNotifications();
+  }
+
 }  /*=========================================================
     MARK ALL READ
 =========================================================*/
@@ -206,6 +210,22 @@ markAllRead(): void {
   this.notificationCount = 0;
 
 }    
+clearAllNotifications(): void {
+
+  if (!this.notifications.length) {
+    return;
+  }
+
+  this.notificationService.clearAllNotifications().subscribe({
+    next: () => {
+      this.notifications = [];
+      this.notificationCount = 0;
+    },
+    error: (err) => console.error('Unable to clear notifications:', err)
+  });
+
+}
+
 navigateTo(
     route: string,
     title: string,

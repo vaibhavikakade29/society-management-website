@@ -8,6 +8,7 @@ const {
     getResidentNotifications,
     markNotificationAsRead,
     deleteNotification,
+    clearAllNotifications,
     getUnreadCount
 } = require("../controllers/notificationController");
 
@@ -75,11 +76,18 @@ router.put(
  * =====================================================
  */
 router.delete(
+    "/clear-all",
+    verifyToken,
+    clearAllNotifications
+);
+
+router.delete(
     "/:id",
     verifyToken,
     verifyAdmin,
     deleteNotification
 );
+
 router.get(
     "/unread-count",
     verifyToken,

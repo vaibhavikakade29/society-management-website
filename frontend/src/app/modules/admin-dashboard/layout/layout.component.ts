@@ -1,52 +1,45 @@
-import { Component,HostListener,OnInit } from '@angular/core';
+
+import {
+  Component,
+  HostListener,
+  OnInit
+} from '@angular/core';
+
 import { Router } from '@angular/router';
+
 import { NotificationService } from 'src/app/core/services/notification.service';
+
 import { PageLoaderService } from 'src/app/core/services/page-loader.service';
+
 @Component({
   selector: 'app-layout',
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.css']
 })
+
 export class LayoutComponent implements OnInit {
 
-  /* ==========================================================
-      CURRENT USER DETAILS
-  ========================================================== */
-
   currentUser: any;
-
-  /* ==========================================================
-      HEADER INFORMATION
-  ========================================================== */
 
   greeting: string = '';
 
   todayDate: string = '';
-
-  /* ==========================================================
-      NOTIFICATION VARIABLES
-  ========================================================== */
 
   notifications: any[] = [];
 
   notificationCount: number = 0;
 
   showNotifications: boolean = false;
-  
 
-  /* ==========================================================
-      CONSTRUCTOR
-  ========================================================== */
+  sidebarOpen: boolean = false;
+
+  isMobile: boolean = window.innerWidth <= 992;
 
   constructor(
     private router: Router,
     private notificationService: NotificationService,
-     private pageLoader: PageLoaderService
+    private pageLoader: PageLoaderService
   ) { }
-
-  /* ==========================================================
-      NG ON INIT
-  ========================================================== */
 
   ngOnInit(): void {
 
@@ -59,40 +52,44 @@ export class LayoutComponent implements OnInit {
     this.loadNotifications();
 
   }
-  sidebarOpen:boolean=false;
 
-toggleSidebar():void{
+  // SIDEBAR TOGGLE
 
-    this.sidebarOpen=!this.sidebarOpen;
+  toggleSidebar(): void {
 
-}
-closeSidebar():void{
+    if (!this.isMobile) {
+      return;
+    }
 
-    if(window.innerWidth<=992){
+    this.sidebarOpen = !this.sidebarOpen;
 
-        this.sidebarOpen=false;
+  }
+
+  // CLOSE SIDEBAR
+
+  closeSidebar(): void {
+
+    this.sidebarOpen = false;
+
+  }
+
+  // WINDOW RESIZE
+
+  @HostListener('window:resize')
+
+  onResize(): void {
+
+    this.isMobile = window.innerWidth <= 992;
+
+    if (!this.isMobile) {
+
+      this.sidebarOpen = false;
 
     }
 
-}
-/*=========================================================
-                    WINDOW RESIZE
-=========================================================*/
+  }
 
-@HostListener('window:resize')
-
-onResize():void{
-
-    if(window.innerWidth>992){
-
-        this.sidebarOpen=false;
-
-    }
-
-}
-  /* ==========================================================
-      LOAD CURRENT USER
-  ========================================================== */
+  // LOAD CURRENT USER
 
   loadCurrentUser(): void {
 
@@ -102,9 +99,7 @@ onResize():void{
 
   }
 
-  /* ==========================================================
-      SET GREETING
-  ========================================================== */
+  // SET GREETING
 
   setGreeting(): void {
 
@@ -115,13 +110,11 @@ onResize():void{
       this.greeting = 'Good Morning';
 
     }
-
     else if (hour < 17) {
 
       this.greeting = 'Good Afternoon';
 
     }
-
     else {
 
       this.greeting = 'Good Evening';
@@ -130,144 +123,131 @@ onResize():void{
 
   }
 
-  /* ==========================================================
-      SET CURRENT DATE
-  ========================================================== */
+  // SET CURRENT DATE
 
   setCurrentDate(): void {
 
     this.todayDate = new Date().toLocaleDateString(
-
       'en-IN',
-
       {
-
         weekday: 'long',
-
         day: 'numeric',
-
         month: 'long',
-
         year: 'numeric'
-
       }
-
     );
 
   }
 
-  /* ==========================================================
-      LOAD NOTIFICATIONS
-  ========================================================== */
+  // LOAD NOTIFICATIONS
 
-/*=========================================================
-    LOAD NOTIFICATIONS
-=========================================================*/
-loadNotifications(): void {
+  loadNotifications(): void {
 
-  this.notificationService.getAdminNotifications()
+    this.notificationService.getAdminNotifications()
 
-    .subscribe({
+      .subscribe({
 
-      next: (response: any) => {
+        next: (response: any) => {
 
-        this.notifications = response.notifications;
+          this.notifications = response.notifications || [];
 
-        this.notificationCount =
-          this.notifications.filter(
-            (n: any) =>
-              !n.readBy?.includes(this.currentUser._id)
-          ).length;
+          this.notificationCount =
+            this.notifications.filter(
+              (n: any) =>
+                !n.readBy?.includes(this.currentUser?._id)
+            ).length;
 
-      },
+        },
 
-      error: (err) => {
+        error: (err) => {
 
-        console.log(err);
+          console.log(err);
+
+        }
+
+      });
+
+  }
+
+  // TOGGLE NOTIFICATIONS
+
+  toggleNotifications(): void {
+
+    this.showNotifications = !this.showNotifications;
+
+  }
+
+  // MARK ALL READ
+
+  markAllRead(): void {
+
+    this.notifications.forEach((notification: any) => {
+
+      if (
+        !notification.readBy?.includes(this.currentUser?._id)
+      ) {
+
+        this.notificationService
+          .markAsRead(notification._id)
+          .subscribe();
+
+        notification.readBy =
+          notification.readBy || [];
+
+        notification.readBy.push(this.currentUser._id);
 
       }
 
     });
 
-}
- /*=========================================================
-    TOGGLE NOTIFICATIONS
-=========================================================*/
-toggleNotifications(): void {
+    this.notificationCount = 0;
 
-  this.showNotifications = !this.showNotifications;
+  }
 
-}
-/*=========================================================
-    MARK ALL READ
-=========================================================*/
-markAllRead(): void {
+  // OPEN RESIDENT PAGE
 
-  this.notifications.forEach((notification: any) => {
+  openResidentsPage(notification: any): void {
 
-    if (
-      !notification.readBy?.includes(this.currentUser._id)
-    ) {
+    this.notificationService
+      .markAsRead(notification._id)
+      .subscribe();
 
-      this.notificationService
-        .markAsRead(notification._id)
-        .subscribe();
+    this.closeSidebar();
 
-      notification.readBy.push(this.currentUser._id);
+    this.router.navigate(['/admin-dashboard/residents']);
 
-    }
+  }
 
-  });
+  // NAVIGATION
 
-  this.notificationCount = 0;
-
-} 
-/*=========================================================
-    OPEN RESIDENT PAGE
-=========================================================*/
-openResidentsPage(notification: any): void {
-
-  this.notificationService
-    .markAsRead(notification._id)
-    .subscribe();
-
-  this.router.navigate(['/admin-dashboard/residents']);
-
-} 
   navigateTo(
     route: string,
     title: string,
     subtitle: string,
     icon: string
-): void {
+  ): void {
 
     this.closeSidebar();
 
     this.pageLoader.show(
-
-        title,
-
-        subtitle,
-
-        icon
-
+      title,
+      subtitle,
+      icon
     );
 
     setTimeout(() => {
 
-        this.router.navigate([route]);
+      this.router.navigate([route]);
 
-        this.pageLoader.hide();
+      this.pageLoader.hide();
 
     }, 700);
 
-}
+  }
 
-/* ==========================================================
-      LOGOUT
-  ========================================================== */
+  // LOGOUT
 
- logout(): void {
+  logout(): void {
 
     this.sidebarOpen = false;
 
@@ -282,6 +262,6 @@ openResidentsPage(notification: any): void {
       }
     );
 
-}
+  }
 
 }

@@ -1,21 +1,16 @@
 
-<!-- ==========================================================
-     MAIN ADMIN LAYOUT
-=========================================================== -->
+<!-- MAIN ADMIN LAYOUT -->
 
 <div class="dashboard-container">
 
     <!-- SIDEBAR OVERLAY -->
     <div
         class="sidebar-overlay"
-        *ngIf="sidebarOpen"
-        (click)="toggleSidebar()">
+        *ngIf="sidebarOpen && isMobile"
+        (click)="closeSidebar()">
     </div>
 
-    <!-- ======================================================
-         SIDEBAR
-    ======================================================= -->
-
+    <!-- SIDEBAR -->
     <aside
         class="sidebar"
         [class.open]="sidebarOpen">
@@ -39,137 +34,83 @@
 
             <p class="menu-heading">MAIN</p>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/dashboard',
-                'Dashboard',
-                'Loading dashboard...',
-                'dashboard'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/dashboard',
+                'Dashboard','Loading dashboard...','dashboard')">
 
                 <i class="bi bi-grid-fill"></i>
                 <span>Dashboard</span>
-
             </a>
-
 
             <p class="menu-heading">MANAGEMENT</p>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/residents',
-                'Residents',
-                'Opening resident records...',
-                'groups'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/residents',
+                'Residents','Opening resident records...','groups')">
 
                 <i class="bi bi-people-fill"></i>
                 <span>Residents</span>
-
             </a>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/visitors',
-                'Visitors',
-                'Loading visitor management...',
-                'badge'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/visitors',
+                'Visitors','Loading visitor management...','badge')">
 
                 <i class="bi bi-person-walking"></i>
                 <span>Visitors</span>
-
             </a>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/maintenance',
-                'Maintenance',
-                'Loading maintenance bills...',
-                'payments'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/maintenance',
+                'Maintenance','Loading maintenance bills...','payments')">
 
                 <i class="bi bi-credit-card-fill"></i>
                 <span>Maintenance</span>
-
             </a>
-
 
             <p class="menu-heading">COMMUNICATION</p>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/notices',
-                'Notice Board',
-                'Opening society notices...',
-                'campaign'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/notices',
+                'Notice Board','Opening society notices...','campaign')">
 
                 <i class="bi bi-megaphone-fill"></i>
                 <span>Notices</span>
-
             </a>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/events',
-                'Events',
-                'Loading upcoming events...',
-                'event'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/events',
+                'Events','Loading upcoming events...','event')">
 
                 <i class="bi bi-calendar-event-fill"></i>
                 <span>Events</span>
-
             </a>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/rules',
-                'Society Guidelines',
-                'Loading Society Guidelines...',
-                'gavel'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/rules',
+                'Society Guidelines','Loading Society Guidelines...','gavel')">
 
                 <i class="bi bi-journal-text"></i>
                 <span>Society Guidelines</span>
-
             </a>
-
 
             <p class="menu-heading">SUPPORT</p>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/expenses',
-                'Expenses',
-                'Loading expenses...',
-                'receipt_long'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/expenses',
+                'Expenses','Loading expenses...','receipt_long')">
 
                 <i class="bi bi-wallet2"></i>
                 <span>Expenses</span>
-
             </a>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/complaints',
-                'Complaints',
-                'Opening complaint management...',
-                'report_problem'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/complaints',
+                'Complaints','Opening complaint management...','report_problem')">
 
                 <i class="bi bi-exclamation-triangle-fill"></i>
                 <span>Complaints</span>
-
             </a>
 
-            <a (click)="navigateTo(
-                '/admin-dashboard/society-ledger',
-                'Society Ledger',
-                'Loading society ledger...',
-                'account_balance'
-            ); closeSidebar()">
+            <a (click)="navigateTo('/admin-dashboard/society-ledger',
+                'Society Ledger','Loading society ledger...','account_balance')">
 
                 <i class="bi bi-journal-bookmark-fill"></i>
                 <span>Society Ledger</span>
-
             </a>
 
         </nav>
-
 
         <!-- SIDEBAR FOOTER -->
         <div class="sidebar-footer">
@@ -187,36 +128,29 @@
 
     </aside>
 
-
-    <!-- ======================================================
-         MAIN CONTENT
-    ======================================================= -->
-
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOP HEADER -->
+        <!-- HEADER -->
         <header class="top-header">
 
-            <!-- LEFT HEADER -->
             <div class="header-left">
 
-                <!-- SIDEBAR TOGGLE BUTTON -->
+                <!-- TOGGLE BUTTON: MOBILE/TABLET ONLY -->
                 <button
                     type="button"
                     class="sidebar-toggle"
+                    *ngIf="isMobile"
                     (click)="toggleSidebar()"
                     [attr.aria-expanded]="sidebarOpen"
-                    aria-label="Toggle navigation sidebar">
+                    aria-label="Toggle sidebar">
 
                     <i
                         class="bi"
-                        [ngClass]="sidebarOpen
-                            ? 'bi-x-lg'
-                            : 'bi-list'">
+                        [ngClass]="sidebarOpen ? 'bi-x-lg' : 'bi-list'">
                     </i>
 
                 </button>
-
 
                 <span class="page-title">
                     Admin Dashboard
@@ -231,12 +165,9 @@
                     Society Management System.
                 </p>
 
-                <small>
-                    {{ todayDate }}
-                </small>
+                <small>{{ todayDate }}</small>
 
             </div>
-
 
             <!-- RIGHT HEADER -->
             <div class="header-right">
@@ -265,7 +196,6 @@
 
                     </button>
 
-
                     <!-- NOTIFICATION DROPDOWN -->
                     <div
                         class="notification-dropdown"
@@ -284,7 +214,6 @@
                             </button>
 
                         </div>
-
 
                         <div
                             class="notification-item"
@@ -315,7 +244,6 @@
 
                         </div>
 
-
                         <div
                             class="empty-notification"
                             *ngIf="notifications.length === 0">
@@ -328,24 +256,16 @@
 
                 </div>
 
-
                 <!-- ADMIN PROFILE -->
                 <div class="admin-profile">
 
                     <div class="admin-avatar">
-
                         <i class="bi bi-person-fill"></i>
-
                     </div>
 
                     <div class="admin-details">
-
                         <h3>Admin</h3>
-
-                        <span>
-                            Society Administrator
-                        </span>
-
+                        <span>Society Administrator</span>
                     </div>
 
                 </div>
@@ -354,11 +274,7 @@
 
         </header>
 
-
-        <!-- ==================================================
-             PAGE CONTENT
-        =================================================== -->
-
+        <!-- PAGE CONTENT -->
         <section class="page-content">
 
             <router-outlet></router-outlet>
